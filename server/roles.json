@@ -1,0 +1,17 @@
+[
+    {
+        "id": 1,
+        "name": "customer",
+        "display_name": "Customer"
+    },
+    {
+        "id": 2,
+        "name": "cd",
+        "display_name": "CD"
+    },
+    {
+        "id": 3,
+        "name": "admin",
+        "display_name": "Admin"
+    }
+]

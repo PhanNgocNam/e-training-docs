@@ -1,0 +1,202 @@
+erDiagram
+    %% User Management
+    USERS {
+        int user_id PK
+        string username
+        string email
+        string password_hash
+        enum user_type "Customer, CD, ContentAdmin"
+        string domain
+        datetime created_at
+        datetime updated_at
+        boolean is_active
+        boolean is_first_time_access
+    }
+
+    USER_GROUPS {
+        int group_id PK
+        string group_name "Customer, CD"
+        string description
+        datetime created_at
+    }
+
+    %% Topics Management
+    TOPICS {
+        int topic_id PK
+        string topic_name
+        string description
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    TOPIC_USER_GROUPS {
+        int topic_group_id PK
+        int topic_id FK
+        int group_id FK
+        boolean is_first_survey_topic
+        int display_order
+    }
+
+    %% Survey System
+    FIRST_SURVEY {
+        int survey_id PK
+        string question_text
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    USER_SURVEY_RESPONSES {
+        int response_id PK
+        int user_id FK
+        int survey_id FK
+        int topic_id FK
+        datetime response_date
+    }
+
+    %% Course Management
+    COURSES {
+        int course_id PK
+        string course_name
+        string description
+        int topic_id FK
+        enum status "Drafted, Pending, Published, Unpublished"
+        datetime published_date
+        datetime unpublished_date
+        int created_by FK
+        datetime created_at
+        datetime updated_at
+        string area_code
+    }
+
+    COURSE_USER_GROUPS {
+        int course_group_id PK
+        int course_id FK
+        int group_id FK
+    }
+
+    LESSONS {
+        int lesson_id PK
+        int course_id FK
+        string lesson_title
+        string description
+        int lesson_order
+        datetime created_at
+    }
+
+    SECTIONS {
+        int section_id PK
+        int lesson_id FK
+        string section_title
+        string description
+        enum section_type "Video, PowerPoint, E-survey, Customized"
+        boolean is_mandatory
+        boolean is_test
+        int section_order
+        text content_data
+        string attachment_url
+        datetime created_at
+    }
+
+    %% User Learning Progress
+    USER_COURSES {
+        int user_course_id PK
+        int user_id FK
+        int course_id FK
+        datetime joined_date
+        datetime completed_date
+        decimal completion_percentage
+        int last_section_id FK
+        datetime last_accessed
+    }
+
+    USER_SECTIONS {
+        int user_section_id PK
+        int user_id FK
+        int section_id FK
+        boolean is_completed
+        datetime completed_date
+        int time_spent_minutes
+        decimal score
+    }
+
+    %% Feedback and Support
+    COURSE_FEEDBACK {
+        int feedback_id PK
+        int user_id FK
+        int course_id FK
+        text feedback_text
+        int rating
+        datetime created_at
+    }
+
+    SUPPORT_REQUESTS {
+        int request_id PK
+        int user_id FK
+        int course_id FK
+        string subject
+        text description
+        enum status "Open, In Progress, Resolved, Closed"
+        string support_email
+        datetime created_at
+        datetime resolved_at
+    }
+
+    %% System Configuration
+    SYSTEM_CONFIG {
+        int config_id PK
+        string config_key
+        string config_value
+        string description
+        datetime updated_at
+    }
+
+    AREAS {
+        string area_code PK
+        string area_name
+        string description
+        boolean is_active
+    }
+
+    %% Course Reports Data
+    COURSE_ANALYTICS {
+        int analytics_id PK
+        int course_id FK
+        int total_joined_users
+        int total_completed_users
+        decimal avg_completion_rate
+        decimal avg_rating
+        date report_date
+    }
+
+    %% Relationships
+    USERS ||--o{ USER_SURVEY_RESPONSES : responds_to
+    USERS ||--o{ USER_COURSES : enrolls_in
+    USERS ||--o{ USER_SECTIONS : completes
+    USERS ||--o{ COURSE_FEEDBACK : provides
+    USERS ||--o{ SUPPORT_REQUESTS : creates
+    USERS ||--o{ COURSES : creates
+
+    USER_GROUPS ||--o{ TOPIC_USER_GROUPS : has_topics
+    USER_GROUPS ||--o{ COURSE_USER_GROUPS : accesses_courses
+
+    TOPICS ||--o{ TOPIC_USER_GROUPS : assigned_to
+    TOPICS ||--o{ USER_SURVEY_RESPONSES : selected_in
+    TOPICS ||--o{ COURSES : categorizes
+
+    FIRST_SURVEY ||--o{ USER_SURVEY_RESPONSES : answered_in
+
+    COURSES ||--o{ LESSONS : contains
+    COURSES ||--o{ COURSE_USER_GROUPS : available_to
+    COURSES ||--o{ USER_COURSES : enrolled_by
+    COURSES ||--o{ COURSE_FEEDBACK : receives
+    COURSES ||--o{ SUPPORT_REQUESTS : related_to
+    COURSES ||--o{ COURSE_ANALYTICS : analyzed_in
+
+    LESSONS ||--o{ SECTIONS : divided_into
+
+    SECTIONS ||--o{ USER_SECTIONS : tracked_in
+    SECTIONS ||--|| USER_COURSES : last_accessed
+
+    AREAS ||--o{ COURSES : located_in

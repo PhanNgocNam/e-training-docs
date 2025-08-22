@@ -1,0 +1,144 @@
+erDiagram
+    %% Core User Management
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar password_hash
+        int role_id FK
+        varchar domain "for CD validation"
+        varchar club_account_id "for customers"
+        boolean first_login
+        boolean survey_completed
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    ROLES {
+        int id PK
+        varchar name UK "customer, cd, admin"
+        varchar display_name
+        text description
+        boolean is_active
+        timestamp created_at
+    }
+    
+    PERMISSIONS {
+        int id PK
+        varchar name UK "view_all_courses, manage_users"
+        varchar resource "courses, users, surveys"
+        varchar action "view, create, update, delete"
+        text description
+        timestamp created_at
+    }
+    
+    ROLE_PERMISSIONS {
+        int role_id PK,FK
+        int permission_id PK,FK
+        timestamp granted_at
+    }
+    
+    %% Course Management
+    COURSES {
+        bigint id PK
+        varchar title
+        text description
+        int topic_id FK
+        text content
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    TOPICS {
+        int id PK
+        varchar name
+        varchar description
+        boolean is_active
+    }
+    
+    COURSE_ACCESS {
+        bigint id PK
+        bigint course_id FK
+        bigint user_id FK
+        int role_id FK
+        enum access_type "granted, denied"
+        bigint granted_by FK
+        timestamp granted_at
+        timestamp expires_at
+    }
+    
+    %% User Survey & Personalization
+    USER_INTERESTS {
+        bigint id PK
+        bigint user_id FK
+        int topic_id FK
+        timestamp selected_at
+    }
+    
+    %% Course Progress Tracking
+    USER_COURSE_PROGRESS {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        int current_section
+        decimal completion_percentage
+        timestamp last_accessed_at
+        timestamp completed_at
+        boolean is_completed
+    }
+    
+    COURSE_SECTIONS {
+        bigint id PK
+        bigint course_id FK
+        varchar title
+        text content
+        int order_index
+        boolean is_active
+    }
+    
+    %% Feedback & Support
+    COURSE_FEEDBACK {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        int rating "1-5 stars"
+        text comment
+        timestamp created_at
+    }
+    
+    SUPPORT_REQUESTS {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        varchar subject
+        text description
+        enum status "open, in_progress, resolved, closed"
+        varchar support_email
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    %% Relationships
+    USERS ||--|| ROLES : "has role"
+    ROLES ||--o{ ROLE_PERMISSIONS : "has permissions"
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : "granted to roles"
+    
+    USERS ||--o{ COURSE_ACCESS : "granted access"
+    COURSES ||--o{ COURSE_ACCESS : "access controlled"
+    ROLES ||--o{ COURSE_ACCESS : "role-based access"
+    USERS ||--o{ COURSE_ACCESS : "granted by admin"
+    
+    USERS ||--o{ USER_INTERESTS : "selects interests"
+    TOPICS ||--o{ USER_INTERESTS : "user interested in"
+    TOPICS ||--o{ COURSES : "categorized by topic"
+    
+    USERS ||--o{ USER_COURSE_PROGRESS : "tracks progress"
+    COURSES ||--o{ USER_COURSE_PROGRESS : "progress tracked"
+    COURSES ||--o{ COURSE_SECTIONS : "contains sections"
+    
+    USERS ||--o{ COURSE_FEEDBACK : "provides feedback"
+    COURSES ||--o{ COURSE_FEEDBACK : "receives feedback"
+    
+    USERS ||--o{ SUPPORT_REQUESTS : "creates requests"
+    COURSES ||--o{ SUPPORT_REQUESTS : "support for course"

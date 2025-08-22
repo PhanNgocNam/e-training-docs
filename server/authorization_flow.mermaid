@@ -1,0 +1,36 @@
+graph TD
+    A[Start: Request to Protected Route] --> B{Token in 'authorization' header?};
+    B -- No --> X[Deny Access];
+    B -- Yes --> C{JWT_SECRET configured?};
+    C -- No --> X;
+    C -- Yes --> D{Verify JWT Token};
+    D -- Invalid/Expired --> X;
+    D -- Valid --> E[Decode Token & Get User ID];
+    E --> F[Fetch User from DB];
+    F --> G[Attach User to Request];
+    G --> H{Route requires Roles/Permissions?};
+    H -- No --> Y[Grant Access];
+    H -- Yes --> I[Parse Required Roles & Permissions];
+    I --> J{Check Roles?};
+    J -- Yes --> K[Fetch User's Role];
+    K --> L{User has required Role?};
+    L -- No --> X;
+    L -- Yes --> M{Check Permissions?};
+    J -- No --> M;
+    M -- Yes --> N[Fetch User's Permissions];
+    N --> O{User has ALL required Permissions?};
+    O -- No --> X;
+    O -- Yes --> P{All checks passed};
+    M -- No --> P;
+    P --> Y;
+
+    subgraph "Error / Deny"
+        X;
+    end
+
+    subgraph "Success / Grant"
+        Y;
+    end
+
+    style X fill:#ffcccc,stroke:#cc0000
+    style Y fill:#ccffcc,stroke:#009900

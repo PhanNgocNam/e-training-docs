@@ -1,0 +1,114 @@
+flowchart TD
+    A[User Access System] --> B{User Type?}
+    
+    B -->|Content Admin| C[Login with User Domain]
+    B -->|Customer| D[Login via Five Star Club]
+    B -->|CD| E[Login via Five Star Smart CD]
+    
+    C --> F[Content Admin Dashboard]
+    D --> G[System Validation]
+    E --> G[System Validation]
+    
+    G --> H{Valid User?}
+    H -->|No| I[Access Denied]
+    H -->|Yes| J{First Time Access?}
+    
+    J -->|Yes| K[Take First Survey]
+    J -->|No| L[View Courses Dashboard]
+    
+    K --> M[Select Interested Topics]
+    M --> L
+    
+    %% Content Admin Functions
+    F --> N[Manage Topic List]
+    F --> O[Configure First Survey]
+    F --> P[Create Course]
+    F --> Q[Edit Draft/Pending Course]
+    F --> R[Delete Draft/Pending Course]
+    F --> S[View Course Report]
+    
+    N --> N1[Create/Edit/Delete Topics]
+    N1 --> N2{Confirm Action?}
+    N2 -->|Yes| N3[Update Topic List]
+    N2 -->|No| N
+    
+    O --> O1[Toggle Survey On/Off]
+    O --> O2[Update Survey Questions]
+    O --> O3[Manage Survey Topics]
+    
+    P --> P1[Define Course Structure]
+    P1 --> P2[Add Content for Sections]
+    P2 --> P3[Select Course Topic]
+    P3 --> P4[Schedule Publish/Unpublish]
+    P4 --> P5[Select User Group]
+    P5 --> P6[Select Course Area]
+    P6 --> P7{Published Date Set?}
+    P7 -->|Yes| P8[Status: Pending]
+    P7 -->|No| P9[Status: Drafted]
+    
+    Q --> Q1{Confirm Edit?}
+    Q1 -->|Yes| Q2[Edit Course]
+    Q1 -->|No| F
+    
+    R --> R1{Confirm Delete?}
+    R1 -->|Yes| R2[Delete Course]
+    R1 -->|No| F
+    
+    %% User Functions
+    L --> T[View Available Courses]
+    T --> U[Display Pick for You Courses]
+    U --> V[Sort Courses]
+    
+    T --> W[Search Courses]
+    W --> W1[Input Keywords]
+    W1 --> W2[Apply Topic Filter]
+    W2 --> X[Display Search Results]
+    
+    T --> Y[Join Course]
+    Y --> Z[Access Course Content]
+    Z --> AA[Complete Sections]
+    AA --> BB{Section Mandatory?}
+    BB -->|Yes| CC[Must Complete]
+    BB -->|No| DD[Optional]
+    
+    CC --> EE{Test Section?}
+    EE -->|Yes| FF[Take Test]
+    EE -->|No| GG[View Content]
+    
+    FF --> GG
+    DD --> GG
+    GG --> HH{Last Section?}
+    HH -->|No| AA
+    HH -->|Yes| II[Course Completed]
+    
+    II --> JJ[Provide Feedback]
+    JJ --> KK{Need Support?}
+    KK -->|Yes| LL[Open Support Modal]
+    KK -->|No| MM[Return to Dashboard]
+    
+    LL --> NN[Describe Issue]
+    NN --> OO[Send to Support Email]
+    OO --> MM
+    
+    %% Learning Progress
+    L --> PP[View Learning Progress]
+    PP --> QQ[Show Joined Courses]
+    QQ --> RR[Display Completion %]
+    RR --> SS{Resume Course?}
+    SS -->|Yes| TT[Return to Last Section]
+    SS -->|No| MM
+    
+    TT --> AA
+    
+    %% User Group Permissions
+    L --> UU{User Group?}
+    UU -->|CD| VV[See All Courses]
+    UU -->|Customer| WW[See Customer Courses Only]
+    
+    VV --> T
+    WW --> T
+    
+    style A fill:#e1f5fe
+    style F fill:#f3e5f5
+    style L fill:#e8f5e8
+    style I fill:#ffebee
